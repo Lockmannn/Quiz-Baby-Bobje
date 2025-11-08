@@ -3,37 +3,100 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Einstein met luiertas — Babyshower Quiz (12 MCQ)</title>
+<title>Einstein met luiertas — Babyshower Quiz (15 vragen)</title>
 <style>
 :root{
-  --bg: #f8fafb;
+  --bg: #fefefe;
   --card: #ffffff;
-  --muted: #6b7280;
-  --accent: linear-gradient(90deg,#fce7f3, #e6f6ff);
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  --text: #222;
+  --muted: #666;
+  --grad: linear-gradient(90deg,#ffb3ba,#ffdfba,#ffffba,#baffc9,#bae1ff,#d5baff);
+  font-family: "Inter", system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
-body{background:var(--bg);margin:0;padding:20px;display:flex;justify-content:center;}
-.container{width:100%;max-width:860px;background:var(--card);border-radius:14px;box-shadow:0 8px 24px rgba(16,24,40,0.06);padding:20px;}
-.q{padding:14px;border-radius:10px;background:#fff;margin-bottom:12px;border:1px solid rgba(0,0,0,0.03);display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;}
-.q img{width:100%;height:86px;object-fit:cover;border-radius:8px;}
-@media (max-width:600px){.q{grid-template-columns:1fr;}.q img{height:140px}}
+body{background:var(--grad);margin:0;padding:20px;display:flex;justify-content:center;}
+.container{width:100%;max-width:900px;background:var(--card);border-radius:18px;box-shadow:0 8px 32px rgba(0,0,0,0.1);padding:24px;margin:20px;overflow:hidden;}
+h1{text-align:center;margin-bottom:6px;}
+.lead{text-align:center;color:var(--muted);margin-bottom:20px;}
+.q{padding:16px;margin-bottom:16px;border-radius:12px;background:#fff;display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:center;border:1px solid rgba(0,0,0,0.05);}
+.q img{width:100%;height:100px;object-fit:cover;border-radius:8px;}
+.qtext{font-weight:600;}
+.options{display:flex;flex-direction:column;gap:6px;margin-top:6px;}
+.option{background:#fafafa;border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:8px;cursor:pointer;}
+.option:hover{background:#f0f8ff;}
+button{border:0;padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer;background:var(--grad);}
+button.secondary{background:#f3f4f6;}
+.result{margin-top:20px;padding:16px;background:#fff;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.05);}
+.score{font-size:22px;font-weight:800;}
+@media(max-width:600px){.q{grid-template-columns:1fr;}.q img{height:150px;}}
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>Einstein met luiertas — Babyshower Quiz</h1>
-  <div id="quiz"></div>
-  <button onclick="grade()">Bekijk resultaat</button>
-  <div id="result"></div>
+<h1>🌈 Einstein met luiertas — Babyshower Quiz</h1>
+<div class="lead">15 grappige meerkeuzevragen over baby's, wetenschap & wat er allemaal komt kijken bij mini-Einsteins 👶🧠</div>
+<div id="quiz"></div>
+<div style="text-align:right;margin-top:14px;">
+<button id="submitBtn">Bekijk resultaat</button>
+<button id="resetBtn" class="secondary">Reset</button>
 </div>
+<div id="resultArea"></div>
+</div>
+
 <script>
 const QUESTIONS = [
-  {q:"Welke van deze is een echt hormoon dat helpt bij hechting en borstvoeding?", img:"https://picsum.photos/seed/oxytocin/400/240", choices:["Oxytocine","Serotonine","Insuline","Adrenaline"], answer:0},
-  {q:"Hoeveel uur slaapt een pasgeboren baby gemiddeld per dag?", img:"https://picsum.photos/seed/sleepbaby/400/240", choices:["8","12","16","22"], answer:2}
+  {q:"Welke van deze hormonen helpt bij hechting en borstvoeding?", img:"https://picsum.photos/seed/oxytocin/400/240", choices:["Oxytocine","Dopamine","Insuline","Cortisol"], answer:0},
+  {q:"Hoeveel botten heeft een pasgeboren baby ongeveer?", img:"https://picsum.photos/seed/babybones/400/240", choices:["206","230","270","320"], answer:2},
+  {q:"Wat is volgens WHO aanbevolen voeding in de eerste 6 maanden?", img:"https://picsum.photos/seed/feeding/400/240", choices:["Alleen water","Borstvoeding","Melk & koekjes","Groentepuree"], answer:1},
+  {q:"Wanneer ontwikkelen baby's vaak de pincetgreep (duim+wijsvinger)?", img:"https://picsum.photos/seed/pincer/400/240", choices:["2 maanden","6–9 maanden","1 jaar","2 jaar"], answer:1},
+  {q:"Hoeveel uur slaapt een pasgeboren baby gemiddeld per dag?", img:"https://picsum.photos/seed/sleepbaby/400/240", choices:["8 uur","12 uur","16 uur","20 uur"], answer:2},
+  {q:"Wat is een veilig manier om een huilende baby te kalmeren?", img:"https://picsum.photos/seed/soothe/400/240", choices:["Rustig wiegen","Hard schudden","Fel licht aanzetten","Laten huilen naast blendergeluid"], answer:0},
+  {q:"Welke vitamine voorkomt neurale buisdefecten?", img:"https://picsum.photos/seed/folic/400/240", choices:["Vitamine C","Vitamine D","Foliumzuur","Vitamine K"], answer:2},
+  {q:"Wat is een veelvoorkomende misvatting over foetale hartslag?", img:"https://picsum.photos/seed/heartbeat/400/240", choices:["Hogere hartslag = meisje","Langzamere = jongen","Beide juist","Geen relatie"], answer:3},
+  {q:"Baby's herkennen de stem van hun moeder al vroeg. Waar of niet waar?", img:"https://picsum.photos/seed/mother/400/240", choices:["Waar","Niet waar"], answer:0},
+  {q:"Welk zintuig is bij pasgeborenen het best ontwikkeld?", img:"https://picsum.photos/seed/smell/400/240", choices:["Zicht","Horen","Reuk","Smaak"], answer:2},
+  {q:"Welke test toont de positie van de baby in de buik?", img:"https://picsum.photos/seed/ultrasound/400/240", choices:["MRI","Röntgen","Echografie","CT-scan"], answer:2},
+  {q:"Wat is het grootste orgaan van een pasgeboren baby?", img:"https://picsum.photos/seed/skin/400/240", choices:["Hart","Huid","Lever","Longen"], answer:1},
+  {q:"Welke factor beïnvloedt de hersenontwikkeling het meest in vroege jaren?", img:"https://picsum.photos/seed/brain/400/240", choices:["Eten","Slaap","Ervaring en interactie","Kleding"], answer:2},
+  {q:"Wat helpt het meest bij taalontwikkeling?", img:"https://picsum.photos/seed/talk/400/240", choices:["Veel praten en voorlezen","Tv laten kijken","Klassieke muziek","TikTok-video’s"], answer:0},
+  {q:"Wat is meestal het eerste wat baby’s leren te doen?", img:"https://picsum.photos/seed/smile/400/240", choices:["Zitten","Lachen","Lopen","Spreken"], answer:1}
 ];
-function render(){const qz=document.getElementById('quiz');QUESTIONS.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<img src="${q.img}"><div><p>${i+1}. ${q.q}</p>${q.choices.map((c,ci)=>`<label><input type=radio name=q${i} value=${ci}> ${c}</label>`).join('<br>')}</div>`;qz.appendChild(d);});}
-function grade(){let s=0;QUESTIONS.forEach((q,i)=>{const v=document.querySelector('input[name=q'+i+']:checked');if(v&&+v.value===q.answer)s++;});document.getElementById('result').innerText='Score: '+s+'/'+QUESTIONS.length;}
-render();
+
+function renderQuiz(){
+  const qz=document.getElementById('quiz');
+  QUESTIONS.forEach((q,i)=>{
+    const div=document.createElement('div');div.className='q';
+    div.innerHTML=`<img src="${q.img}" alt="vraag ${i+1}"><div><div class='qtext'>${i+1}. ${q.q}</div><div class='options' id='opts${i}'></div></div>`;
+    qz.appendChild(div);
+    const opts=document.getElementById('opts'+i);
+    q.choices.forEach((c,ci)=>{
+      const id='q'+i+'c'+ci;
+      const label=document.createElement('label');label.className='option';
+      label.innerHTML=`<input type='radio' name='q${i}' id='${id}' value='${ci}'> ${c}`;
+      opts.appendChild(label);
+      label.addEventListener('click',()=>{document.getElementById(id).checked=true;});
+    });
+  });
+}
+
+function grade(){
+  let score=0;QUESTIONS.forEach((q,i)=>{
+    const sel=document.querySelector('input[name=q'+i+']:checked');
+    if(sel&&Number(sel.value)===q.answer)score++;
+  });
+  const pct=Math.round((score/QUESTIONS.length)*100);
+  document.getElementById('resultArea').innerHTML=`<div class='result'><div class='score'>🎉 ${score}/${QUESTIONS.length} (${pct}%)</div><p>${msg(pct)}</p></div>`;
+}
+
+function msg(p){
+  if(p>=90)return "Babywhisperer! 👶🧠 Je verdient een regenboogcupcake!";
+  if(p>=70)return "Heel goed! 🌈 Je hebt babykennis in overvloed.";
+  if(p>=50)return "Niet slecht! Tijd om wat luiers te oefenen 😉";
+  return "Haha, misschien toch even een babyboekje lezen 📚😂";
+}
+
+document.getElementById('submitBtn').addEventListener('click',grade);
+document.getElementById('resetBtn').addEventListener('click',()=>{document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);document.getElementById('resultArea').innerHTML='';});
+renderQuiz();
 </script>
 </body>
 </html>
