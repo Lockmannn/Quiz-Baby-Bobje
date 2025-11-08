@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Einstein met luiertas — Babyshower Quiz (12 MCQ)</title>
+<style>
+:root{
+  --bg: #f8fafb;
+  --card: #ffffff;
+  --muted: #6b7280;
+  --accent: linear-gradient(90deg,#fce7f3, #e6f6ff);
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+}
+body{background:var(--bg);margin:0;padding:20px;display:flex;justify-content:center;}
+.container{width:100%;max-width:860px;background:var(--card);border-radius:14px;box-shadow:0 8px 24px rgba(16,24,40,0.06);padding:20px;}
+.q{padding:14px;border-radius:10px;background:#fff;margin-bottom:12px;border:1px solid rgba(0,0,0,0.03);display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;}
+.q img{width:100%;height:86px;object-fit:cover;border-radius:8px;}
+@media (max-width:600px){.q{grid-template-columns:1fr;}.q img{height:140px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Einstein met luiertas — Babyshower Quiz</h1>
+  <div id="quiz"></div>
+  <button onclick="grade()">Bekijk resultaat</button>
+  <div id="result"></div>
+</div>
+<script>
+const QUESTIONS = [
+  {q:"Welke van deze is een echt hormoon dat helpt bij hechting en borstvoeding?", img:"https://picsum.photos/seed/oxytocin/400/240", choices:["Oxytocine","Serotonine","Insuline","Adrenaline"], answer:0},
+  {q:"Hoeveel uur slaapt een pasgeboren baby gemiddeld per dag?", img:"https://picsum.photos/seed/sleepbaby/400/240", choices:["8","12","16","22"], answer:2}
+];
+function render(){const qz=document.getElementById('quiz');QUESTIONS.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<img src="${q.img}"><div><p>${i+1}. ${q.q}</p>${q.choices.map((c,ci)=>`<label><input type=radio name=q${i} value=${ci}> ${c}</label>`).join('<br>')}</div>`;qz.appendChild(d);});}
+function grade(){let s=0;QUESTIONS.forEach((q,i)=>{const v=document.querySelector('input[name=q'+i+']:checked');if(v&&+v.value===q.answer)s++;});document.getElementById('result').innerText='Score: '+s+'/'+QUESTIONS.length;}
+render();
+</script>
+</body>
+</html>
